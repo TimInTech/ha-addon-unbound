@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.8
+
+- Rebuilt with updated Alpine packages:
+  - `libexpat` 2.10.0-r0 → 2.11.0-r0
+
 ## 1.1.7
 
 - Rebuilt with updated Alpine packages:
