@@ -1,4 +1,4 @@
-FROM alpine:3.24
+FROM alpine:3.25
 
 RUN apk add --no-cache unbound \
     && install -d -o unbound -g unbound -m 0755 /var/lib/unbound \
