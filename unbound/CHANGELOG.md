@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.1.9
+
+- Rebuilt with updated Alpine packages:
+  - `alpine-baselayout-data` 3.7.2-r1 → 3.8.0-r0
+  - `alpine-baselayout` 3.7.2-r1 → 3.8.0-r0
+  - `alpine-release` 3.24.4-r0 → 3.25.1-r0
+  - `apk-tools` 3.0.9-r0 → 3.0.12-r0
+  - `busybox-binsh` 1.37.0-r31 → 1.38.0-r9
+  - `busybox` 1.37.0-r31 → 1.38.0-r9
+  - `libapk` 3.0.9-r0 → 3.0.12-r0
+  - `libcrypto3` 3.5.9-r0 → 3.5.10-r0
+  - `libssl3` 3.5.9-r0 → 3.5.10-r0
+  - `musl-utils` 1.2.6-r3 → 1.2.6-r7
+  - `musl` 1.2.6-r3 → 1.2.6-r7
+  - `nghttp2-libs` 1.70.0-r0 → 1.71.0-r0
+  - `protobuf-c` 1.5.2-r2 → 1.5.2-r4
+  - `scanelf` 1.3.9-r1 → 1.3.11-r0
+  - `ssl_client` 1.37.0-r31 → 1.38.0-r9
+  - `unbound-libs` 1.25.2-r2 → 1.26.3-r0
+  - `unbound` 1.25.2-r2 → 1.26.3-r0
+  - `zlib` 1.3.2-r1 → 1.4-r0
+
 ## 1.1.8
 
 - Rebuilt with updated Alpine packages:
