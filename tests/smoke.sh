@@ -55,7 +55,8 @@ check_unprivileged() {
     echo "ok: image USER=$user, resolver uid=$uid"
 }
 
-if ss -lnut | grep -q ":$port "; then
+# Here-string instead of a pipe: with pipefail, grep -q can end ss early and hide a match.
+if grep -q ":$port " <<<"$(ss -lnut)"; then
     echo "FAIL: port $port is already in use on this host" >&2
     exit 1
 fi
