@@ -115,3 +115,21 @@ jobs:
           git add unbound/apk-packages.txt unbound/config.yaml unbound/CHANGELOG.md
           git commit -m "Release ${VERSION} with updated Alpine packages"
           git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      # Home Assistant reads the version from config.yaml; this keeps the GitHub release page in step with it.
+      - name: Create GitHub release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.pkg.outputs.version }}
+        run: |
+          notes="$RUNNER_TEMP/release-notes.md"
+          awk -v version="$VERSION" '/^## / { found = ($2 == version); next } found' unbound/CHANGELOG.md >"$notes"
+          if ! grep -q '[^[:space:]]' "$notes"; then
+            echo "::error::No changelog entry found for $VERSION."
+            exit 1
+          fi
+          printf '\nFull changelog: [unbound/CHANGELOG.md](%s/%s/blob/main/unbound/CHANGELOG.md)\n' \
+            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" >>"$notes"
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$(git rev-parse HEAD)" \
+            --title "$VERSION" --notes-file "$notes"
