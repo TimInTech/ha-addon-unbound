@@ -5,8 +5,8 @@
 <h1 align="center">Unbound for Home Assistant</h1>
 
 <p align="center">
-  Recursive, caching and DNSSEC-validating DNS resolver as a Home Assistant app —<br>
-  the private upstream for Pi-hole, without any third-party DNS provider.
+  Your own DNS resolver as a Home Assistant app (add-on).<br>
+  Pi-hole asks Unbound on the same host instead of Google, Cloudflare or your ISP.
 </p>
 
 <p align="center">
@@ -33,16 +33,42 @@ host instead, and Unbound resolves each name itself, starting at the root server
 > Queries to the root, TLD and authoritative servers are unencrypted. Unbound removes the central upstream provider,
 > but it does not hide DNS traffic from someone who can observe your internet connection.
 
-## Features
+## Installation
 
-- Recursive, caching resolver with prefetching of popular entries
-- DNSSEC validation with an automatically maintained trust anchor (RFC 5011); ships both root keys KSK-2017 and KSK-2024
-- Listens **only on `127.0.0.1:5335`**: not reachable from the LAN, no conflict with DNS on port 53 or mDNS on port 5353
-- Runs as the unprivileged user `unbound` from the first command on, without any Linux capabilities
-- Protection against DNS rebinding for private IPv4 and IPv6 ranges
-- Zero configuration: install, start, point Pi-hole at it
-- `amd64` and `aarch64` (e.g. Home Assistant Green/Yellow, Raspberry Pi 4/5, x86 mini PCs and VMs)
-- Automatic patch releases when Unbound, OpenSSL or any other Alpine package in the image receives an update
+**You need**
+
+- Home Assistant OS, or another installation with the app store. Home Assistant Container has no apps.
+- An `amd64` or `aarch64` system, e.g. Home Assistant Green/Yellow, Raspberry Pi 4/5, x86 mini PC or VM.
+- Pi-hole as an app on the same host, using the host network, for example
+  [casperklein's Pi-hole app](https://github.com/casperklein/homeassistant-addons/tree/master/pi-hole).
+- Outgoing DNS over IPv4 (port 53, UDP and TCP) that your router or provider does not block or redirect.
+
+**Steps**
+
+1. Click the button above, or open *Settings → Apps → App store → ⋮ → Repositories* and add
+   `https://github.com/TimInTech/ha-addon-unbound`.
+2. Install **Unbound** and start it. There is nothing to configure.
+3. In Pi-hole open *Settings → DNS*, disable all upstream servers and set the custom upstream `127.0.0.1#5335`.
+   Leave *Use DNSSEC* in Pi-hole disabled — Unbound already validates.
+
+Do not use the DNSCrypt option of that Pi-hole app at the same time: its dnscrypt-proxy also listens on
+`127.0.0.1:5335`.
+
+## Check that it works
+
+Run this on a computer in your network and replace `192.0.2.10` with the IP address of your Home Assistant host:
+
+```bash
+dig @192.0.2.10 example.com         # expected: status NOERROR with an answer
+dig @192.0.2.10 dnssec-failed.org   # expected: status SERVFAIL
+```
+
+| Result | Meaning |
+| --- | --- |
+| `NOERROR`, then `SERVFAIL` | Everything works: names resolve and forged answers are rejected |
+| `NOERROR` twice | Pi-hole still uses another upstream server |
+| `SERVFAIL` twice | Unbound cannot reach the DNS servers on the internet; check the app's *Log* tab |
+| `connection refused` | Pi-hole is not running or does not use the host network |
 
 ## How it works
 
@@ -53,25 +79,29 @@ flowchart LR
     unbound -- "iterative queries" --> internet["Root, TLD and<br/>authoritative servers"]
 ```
 
-## Support
+## Features
 
-If you like the app and would like to support my work, you can buy me a coffee:
+- **Recursive and caching**, with prefetching of popular entries
+- **DNSSEC validation** with an automatically maintained trust anchor (RFC 5011); ships both root keys, KSK-2017
+  and KSK-2024
+- **Local only:** listens on `127.0.0.1:5335`, not reachable from your network and no conflict with port 53 or mDNS
+- **Unprivileged:** runs as the user `unbound` from the first command on, without any Linux capabilities
+- **DNS rebinding protection** for private IPv4 and IPv6 ranges
 
-<a href="https://buymeacoffee.com/timintech"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-blue.png" alt="Buy me a coffee" width="217"></a>
+## Good to know
 
-## Installation
+- **Pi-hole depends on it.** Before you stop or remove Unbound, set another upstream server in Pi-hole. Otherwise
+  your network loses DNS.
+- **Public names with private addresses do not resolve**, for example `*.plex.direct`. Add such a name as a local DNS
+  record in Pi-hole.
+- **Unbound contacts DNS servers over IPv4 only.** IPv6 addresses (AAAA records) are still returned.
+- **"Healthy" only means that the port is open**, not that names resolve. Use the check above.
+- **There are no options, by design.** The [documentation](unbound/DOCS.md) explains why.
 
-1. Click the button above, or open *Settings → Apps → App store → ⋮ → Repositories* and add
-   `https://github.com/TimInTech/ha-addon-unbound`.
-2. Install **Unbound** and start it.
-3. In Pi-hole open *Settings → DNS*, disable all upstream servers and set the custom upstream `127.0.0.1#5335`.
-   Leave *Use DNSSEC* in Pi-hole disabled — Unbound already validates.
+## Updates
 
-The Pi-hole app must use the host network, for example
-[casperklein's Pi-hole app](https://github.com/casperklein/homeassistant-addons/tree/master/pi-hole).
-Do not combine Unbound with the DNSCrypt option of that app: its dnscrypt-proxy also listens on `127.0.0.1:5335`.
-
-Details, verification and limitations: **[documentation](unbound/DOCS.md)**.
+Home Assistant offers a new version after it is published; turn on *Auto update* in the app to install it without
+asking. The image is built on your device. All changes are listed in the [changelog](unbound/CHANGELOG.md).
 
 ## Quality and maintenance
 
@@ -84,9 +114,17 @@ Details, verification and limitations: **[documentation](unbound/DOCS.md)**.
 GitHub pauses scheduled workflows after 60 days without repository activity; re-enable *Package updates* in the
 Actions tab if that happens.
 
-## Security
+## Help, security and contributing
 
-Please report vulnerabilities privately, see [SECURITY.md](SECURITY.md).
+- **Problem or idea:** [open an issue](https://github.com/TimInTech/ha-addon-unbound/issues/new/choose).
+- **Vulnerability:** please report it privately, see [SECURITY.md](SECURITY.md).
+- **Pull requests:** see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Support
+
+If you like the app and would like to support my work, you can buy me a coffee:
+
+<a href="https://buymeacoffee.com/timintech"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-blue.png" alt="Buy me a coffee" width="217"></a>
 
 ## Credits
 
